@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline';">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <title>SocialSphere | University DBMS Project</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <nav class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">✨</span>
+                <h1>SocialSphere</h1>
+            </div>
+            <ul class="nav-links">
+                <li class="active"><a href="#" id="nav-feed"><span class="nav-icon">🏠</span><span class="nav-text">Feed</span></a></li>
+                <li><a href="#" id="nav-users"><span class="nav-icon">🔍</span><span class="nav-text">Explore</span></a></li>
+                <li><a href="#" id="nav-profile"><span class="nav-icon">👤</span><span class="nav-text">My Profile</span></a></li>
+                <li><a href="#" id="nav-messages"><span class="nav-icon">💬</span><span class="nav-text">Messages <span id="msg-badge" class="notif-badge" style="display:none;">0</span></span></a></li>
+                <li><a href="#" id="nav-notifications"><span class="nav-icon">🔔</span><span class="nav-text">Notifications <span id="notif-badge" class="notif-badge" style="display:none;">0</span></span></a></li>
+            </ul>
+            <div class="sidebar-user-card" id="sidebar-user-card" style="display:none;">
+                <div class="sidebar-avatar" id="sidebar-avatar"></div>
+                <div class="sidebar-user-info">
+                    <span id="sidebar-username"></span>
+                </div>
+            </div>
+            <div class="sidebar-auth-buttons" id="sidebar-auth-buttons">
+                <button id="login-btn-sidebar" class="btn secondary w-full">Login</button>
+                <button id="register-btn-sidebar" class="btn primary w-full">Register</button>
+            </div>
+            <div class="sidebar-footer">
+                <p>DBMS Final Project</p>
+            </div>
+        </nav>
+
+        <main class="content">
+            <header class="top-header">
+                <div class="search-bar">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="global-search" placeholder="Search posts or users...">
+                </div>
+                <div class="header-right-actions" id="header-right-actions">
+                    <button id="new-post-btn-header" class="btn primary" style="display:none;">
+                        <span>＋</span> New Post
+                    </button>
+                    <button id="logout-btn" class="btn-logout" style="display:none;">Logout</button>
+                </div>
+            </header>
+
+            <div id="views-container">
+                <!-- Feed View -->
+                <div id="feed-view" class="view">
+                    <div id="create-post-inline" style="display:none;">
+                        <section class="create-post-card">
+                            <div class="user-avatar-sm" id="feed-user-avatar"></div>
+                            <form id="post-form">
+                                <textarea id="post-content" placeholder="What's on your mind?" required></textarea>
+                                <div class="post-image-preview" id="post-image-preview" style="display:none;">
+                                    <img id="post-img-preview-el" src="" alt="preview">
+                                    <button type="button" id="remove-post-img" class="remove-img-btn">✕</button>
+                                </div>
+                                <div class="form-actions">
+                                    <label class="btn-icon" title="Add photo">
+                                        📷 <input type="file" id="post-image-input" accept="image/*" style="display:none;">
+                                    </label>
+                                    <button type="submit" class="btn primary">Post</button>
+                                </div>
+                            </form>
+                        </section>
+                    </div>
+                    <div id="feed-login-prompt" class="login-prompt" style="display:none;">
+                        <p>Login or register to start posting and interacting.</p>
+                    </div>
+                    <section id="feed" class="feed">
+                        <div class="loading">Loading feed...</div>
+                    </section>
+                </div>
+
+                <!-- Explore View -->
+                <div id="explore-view" class="view" style="display: none;">
+                    <h2>Explore Users</h2>
+                    <div id="users-list" class="users-grid"></div>
+                </div>
+
+                <!-- Profile View -->
+                <div id="profile-view" class="view" style="display: none;">
+                    <div id="profile-header-content"></div>
+                    <div id="profile-actions" class="profile-actions-bar" style="display: none;">
+                        <button id="profile-follow-btn" class="btn primary">Follow</button>
+                        <button id="profile-message-btn" class="btn secondary">Message</button>
+                    </div>
+                    <div id="profile-posts" class="feed"></div>
+                </div>
+
+                <!-- Messages View -->
+                <div id="messages-view" class="view" style="display: none;">
+                    <h2>Direct Messages</h2>
+                    <div class="messages-grid">
+                        <div class="message-sidebar">
+                            <div class="contact-search-wrap">
+                                <input type="text" id="contact-search" placeholder="Search users...">
+                            </div>
+                            <div id="contacts-list" class="contacts-list"></div>
+                        </div>
+                        <div class="message-chat">
+                            <div id="chat-header" class="chat-header" style="display:none;"></div>
+                            <div id="chat-history" class="chat-history">
+                                <div class="loading">Select a contact to start chatting</div>
+                            </div>
+                            <form id="message-form" class="message-input-area" style="display: none;">
+                                <input type="text" id="message-text" placeholder="Type a message..." required autocomplete="off">
+                                <button type="submit" class="btn primary">Send</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notifications View -->
+                <div id="notifications-view" class="view" style="display: none;">
+                    <h2>Notifications</h2>
+                    <div id="notifications-list" class="notifications-list">
+                        <div class="loading">No notifications yet.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Register Modal -->
+            <div id="user-modal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header"><h2>Create Account</h2></div>
+                    <form id="user-form">
+                        <div class="avatar-upload-wrap">
+                            <div class="avatar-upload-preview" id="reg-avatar-preview"></div>
+                            <label class="btn secondary" style="cursor:pointer; font-size:0.85rem;">
+                                Upload Photo (optional)
+                                <input type="file" id="reg-avatar-input" accept="image/*" style="display:none;">
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-username">Username</label>
+                            <input type="text" id="reg-username" required placeholder="e.g. tech_enthusiast">
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-email">Email</label>
+                            <input type="email" id="reg-email" required placeholder="email@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-password">Password</label>
+                            <input type="password" id="reg-password" required placeholder="••••••••">
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-bio">Bio <span class="label-hint">(optional)</span></label>
+                            <textarea id="reg-bio" placeholder="Tell us about yourself..."></textarea>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="close-modal-btn btn secondary">Cancel</button>
+                            <button type="submit" class="btn primary">Register</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Login Modal -->
+            <div id="login-modal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header"><h2>Welcome Back</h2></div>
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label for="login-username">Username</label>
+                            <input type="text" id="login-username" required autocomplete="username">
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <input type="password" id="login-password" required autocomplete="current-password">
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="close-modal-btn btn secondary">Cancel</button>
+                            <button type="submit" class="btn primary">Login</button>
+                        </div>
+                    </form>
+                    <p class="modal-footer-link">Don't have an account? <a href="#" id="switch-to-register">Register</a></p>
+                </div>
+            </div>
+
+            <!-- New Post Modal -->
+            <div id="post-modal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header"><h3>Create New Post</h3></div>
+                    <form id="modal-post-form">
+                        <div class="form-group">
+                            <textarea id="modal-post-content" placeholder="What's on your mind?" required></textarea>
+                        </div>
+                        <div class="post-image-preview" id="modal-post-image-preview" style="display:none;">
+                            <img id="modal-post-img-preview-el" src="" alt="preview">
+                            <button type="button" id="modal-remove-post-img" class="remove-img-btn">✕</button>
+                        </div>
+                        <div class="form-actions" style="border-top: 1px solid var(--border); padding-top: 1rem;">
+                            <label class="btn-icon" title="Add photo">
+                                📷 <input type="file" id="modal-post-image-input" accept="image/*" style="display:none;">
+                            </label>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="close-modal-btn btn secondary">Cancel</button>
+                            <button type="submit" class="btn primary">Post</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Comment Modal -->
+            <div id="comment-modal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header"><h3>Comments</h3></div>
+                    <div id="comments-display-list" class="comments-list"></div>
+                    <form id="comment-form" style="margin-top: 1rem;">
+                        <input type="hidden" id="comment-post-id">
+                        <div class="form-group">
+                            <textarea id="comment-text" placeholder="Write a comment..." required></textarea>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="close-modal-btn btn secondary">Cancel</button>
+                            <button type="submit" class="btn primary">Comment</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Repost Modal -->
+            <div id="repost-modal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header"><h3>Repost</h3></div>
+                    <p id="repost-preview-text" class="repost-preview"></p>
+                    <form id="repost-form">
+                        <input type="hidden" id="repost-post-id">
+                        <div class="form-group">
+                            <textarea id="repost-comment" placeholder="Add your thoughts (optional)..."></textarea>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="close-modal-btn btn secondary">Cancel</button>
+                            <button type="submit" class="btn primary">Repost</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

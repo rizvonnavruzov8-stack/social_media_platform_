@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: socialsphere_db
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: socialsphere
+    ports:
+      - "5434:5432"
+    volumes:
+      - ./database:/docker-entrypoint-initdb.d
+
+  app:
+    image: node:18-alpine
+    container_name: socialsphere_web
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
